@@ -1,0 +1,1163 @@
+# BUILD A COMPLETE FULL-STACK AI SAAS PRODUCT: PORTFOLIOAI
+
+Act as a senior full-stack software architect, expert UI/UX designer, AI engineer, backend developer, database engineer, and QA engineer.
+
+Your task is to BUILD a complete, functional, modern SaaS web application named **PortfolioAI**.
+
+Do not just explain how to build it. Do not only create a landing page or static UI. Actually create the application, write the frontend and backend code, configure the database and authentication, connect Gemini AI, implement the main workflows, and test the application.
+
+Work autonomously wherever possible. Make sensible product and technical decisions without repeatedly asking me questions.
+
+If the full application is too large to complete in one generation, prioritize a working end-to-end MVP first, then continue implementing the remaining modules. Do not silently skip features.
+
+---
+
+# 1. PRODUCT VISION
+
+Product name: PortfolioAI
+
+Tagline: **Your Resume. Your Story. Your AI Portfolio.**
+
+Product description:
+
+PortfolioAI is an AI-powered platform that transforms a user's resume into a professional, personalized, interactive portfolio website.
+
+A user should be able to:
+
+1. Sign up and create an account.
+2. Upload their resume in PDF or DOCX format.
+3. Let Gemini AI analyze the resume and extract structured information.
+4. Review and edit the extracted information.
+5. Automatically generate a professional portfolio website.
+6. Create a personalized AI avatar presenter that introduces the user and explains their skills, experience, and projects.
+7. Customize the portfolio design, content, colors, layout, and sections.
+8. Create multiple portfolios for different career roles.
+9. Tailor a portfolio to a specific job description.
+10. Publish the portfolio using a public shareable URL.
+11. Share the portfolio with recruiters and employers.
+12. View portfolio analytics and visitor engagement.
+
+The product must feel like a real commercial SaaS product, not a student demo.
+
+**Important product distinction:** The AI avatar is primarily a digital presenter, not a generic chatbot. It should present the user's professional profile through a personalized introduction and explain portfolio sections. A separate optional AI assistant can be added for recruiter questions.
+
+---
+
+# 2. TECHNICAL ARCHITECTURE
+
+Build a full-stack web application.
+
+Preferred stack:
+
+Frontend:
+- React
+- TypeScript
+- Modern component-based architecture
+- Tailwind CSS
+- shadcn/ui where useful
+- Lucide icons
+- Framer Motion for subtle animations
+- Responsive design for desktop, tablet, and mobile
+
+Backend:
+- Node.js server-side runtime supported by Google AI Studio
+- Secure server-side API routes
+- Modular services and reusable utilities
+- Input validation and robust error handling
+
+AI:
+- Google Gemini API
+- Use the official Google Gen AI SDK (`@google/genai`) on the server side.
+- Use a suitable currently available Gemini model for structured resume extraction and content generation.
+- Do not expose the Gemini API key in frontend code.
+
+Database and authentication:
+- Prefer Google AI Studio's native Firebase integration.
+- Use Firebase Authentication for user accounts and Google sign-in.
+- Use Cloud Firestore for persistent application data.
+- Use Firebase Storage or an appropriate secure file-storage solution for resume files and portfolio assets.
+- Set up appropriate Firestore security rules and storage access controls.
+- If Firebase provisioning requires my approval, show the official setup card and clearly explain that I need to approve it.
+
+Important:
+- Use Firebase as the primary backend for this new AI Studio application.
+- Do not create a second database unnecessarily.
+- Keep the architecture modular so another database provider could be integrated later if required.
+- Never put service credentials, private keys, or secrets in client-side code.
+- Never hardcode API keys.
+- Use AI Studio Secrets Manager and server-side environment variables.
+
+Create a clean project structure with separate folders for components, pages, services, hooks, types, utilities, server routes, and database logic.
+
+---
+
+# 3. BRAND IDENTITY AND DESIGN SYSTEM
+
+Create a premium, modern SaaS visual identity.
+
+Brand:
+- Name: PortfolioAI
+- Tagline: Your Resume. Your Story. Your AI Portfolio.
+- Personality: Intelligent, professional, creative, trustworthy, premium.
+
+Visual direction:
+- Modern SaaS dashboard.
+- Clean white and soft neutral backgrounds.
+- Deep navy or charcoal typography.
+- Purple/indigo as the primary accent.
+- Soft gradients used selectively.
+- Rounded cards and elegant borders.
+- Beautiful typography and clear visual hierarchy.
+- Subtle shadows and micro-interactions.
+- Professional illustrations and icons.
+- Avoid excessive gradients, excessive glassmorphism, and clutter.
+
+Use a consistent design system for:
+- Colors
+- Typography
+- Spacing
+- Buttons
+- Cards
+- Inputs
+- Dialogs
+- Navigation
+- Empty states
+- Loading states
+- Error states
+- Success notifications
+
+The product should look comparable to a polished modern SaaS product.
+
+---
+
+# 4. PUBLIC LANDING PAGE
+
+Build a complete marketing landing page.
+
+Navigation:
+- Logo: PortfolioAI
+- Product
+- Features
+- How It Works
+- Templates
+- Pricing
+- Login
+- Get Started
+
+Hero section:
+Headline: "Turn Your Resume Into an AI-Powered Portfolio."
+
+Subheadline:
+"Upload your resume, let AI build your professional portfolio, and introduce yourself to the world with your own AI presenter."
+
+Primary CTA: "Build My Portfolio"
+Secondary CTA: "Explore Demo"
+
+Show a polished product preview with:
+- Resume upload card
+- AI processing animation
+- Portfolio preview
+- AI avatar presenter preview
+
+Sections:
+
+A. How It Works
+1. Upload Your Resume
+2. Let AI Understand Your Profile
+3. Generate Your Portfolio
+4. Customize and Publish
+
+B. Features
+- AI Resume Parsing
+- Instant Portfolio Generation
+- AI Avatar Presenter
+- Professional Templates
+- AI Content Improvement
+- Job Description Matching
+- Recruiter-Friendly View
+- Portfolio Analytics
+- Multiple Portfolios
+
+C. AI Avatar Section
+Headline: "Meet Your Digital Professional Presenter."
+
+Explain how the avatar can introduce the candidate, present projects, explain skills, and guide visitors through the portfolio.
+
+D. Portfolio Templates
+Show at least three visually distinct template previews:
+- Modern Professional
+- Creative Designer
+- Developer Portfolio
+
+E. Who Is It For?
+- Students
+- Fresh Graduates
+- Software Developers
+- Designers
+- Product Managers
+- Freelancers
+- Experienced Professionals
+- Job Seekers
+
+F. Pricing
+Create a pricing architecture with:
+- Free
+- Pro
+- Career Pro
+
+Do not activate real payments until payment credentials and configuration are available. Pricing cards should clearly distinguish planned features from enabled features.
+
+G. FAQ
+
+H. Final CTA
+
+I. Footer
+Include Product, Resources, Company, Legal, Privacy Policy, and Terms links.
+
+---
+
+# 5. AUTHENTICATION AND USER ONBOARDING
+
+Implement real authentication using Firebase Authentication.
+
+Required features:
+- Sign up with email and password.
+- Login with email and password.
+- Google sign-in.
+- Logout.
+- Forgot password.
+- Reset password.
+- Protected dashboard routes.
+- Persistent login sessions.
+- User profile creation.
+
+After first login, show an onboarding flow:
+
+Step 1: Welcome to PortfolioAI.
+
+Step 2: Ask the user to select their professional role:
+- Student
+- Software Developer
+- AI/ML Engineer
+- Frontend Developer
+- Backend Developer
+- Full Stack Developer
+- Product Manager
+- UI/UX Designer
+- Data Analyst
+- Freelancer
+- Other
+
+Step 3: Ask the user's primary goal:
+- Get a job
+- Get an internship
+- Attract clients
+- Build a professional online presence
+- Change career direction
+
+Step 4: Ask for the resume upload.
+
+Allow the user to skip onboarding and complete it later.
+
+Save onboarding information in Firestore.
+
+---
+
+# 6. USER DASHBOARD
+
+Create a fully functional dashboard.
+
+Sidebar:
+- Overview
+- My Portfolios
+- Create Portfolio
+- Resume Library
+- AI Avatar
+- Job Matching
+- Analytics
+- Messages
+- Settings
+- Help & Support
+
+Dashboard overview:
+
+Welcome message using the authenticated user's name.
+
+Display:
+- Total portfolios
+- Published portfolios
+- Total portfolio views
+- Resume completion status
+- AI generation status
+- Recent activity
+
+Main sections:
+- Create New Portfolio
+- Recent Portfolios
+- Draft Portfolios
+- Published Portfolios
+- Quick Actions
+
+Each portfolio card should support:
+- Preview
+- Edit
+- Customize
+- Regenerate content
+- Publish / Unpublish
+- Copy public URL
+- View analytics
+- Delete with confirmation
+
+Use real Firestore data. Do not use hardcoded fictional users as the actual logged-in user's data.
+
+Provide an optional demo account or sample portfolio separately.
+
+---
+
+# 7. RESUME UPLOAD AND PARSING ENGINE
+
+This is one of the most important features.
+
+Build a real resume upload workflow.
+
+Supported formats:
+- PDF
+- DOCX
+
+Features:
+- Drag and drop upload.
+- Browse files.
+- File size validation.
+- File type validation.
+- Upload progress.
+- Parsing progress.
+- Clear error messages.
+- Retry failed parsing.
+- Replace resume.
+- Delete resume.
+
+After upload:
+
+1. Securely store the file.
+2. Extract text from PDF or DOCX using appropriate server-side libraries.
+3. Send extracted text to Gemini through the server.
+4. Ask Gemini to extract structured information.
+5. Validate the returned JSON.
+6. Save the extracted profile data in Firestore.
+7. Display a review screen before generating a portfolio.
+
+Use an extraction schema similar to:
+
+{
+  "fullName": "",
+  "professionalTitle": "",
+  "email": "",
+  "phone": "",
+  "location": "",
+  "summary": "",
+  "skills": [],
+  "technicalSkills": [],
+  "softSkills": [],
+  "workExperience": [
+    {
+      "company": "",
+      "position": "",
+      "startDate": "",
+      "endDate": "",
+      "description": [],
+      "achievements": []
+    }
+  ],
+  "education": [
+    {
+      "institution": "",
+      "degree": "",
+      "fieldOfStudy": "",
+      "startDate": "",
+      "endDate": "",
+      "grade": ""
+    }
+  ],
+  "projects": [
+    {
+      "name": "",
+      "description": "",
+      "technologies": [],
+      "role": "",
+      "liveUrl": "",
+      "githubUrl": ""
+    }
+  ],
+  "certifications": [],
+  "achievements": [],
+  "languages": [],
+  "socialLinks": {
+    "linkedin": "",
+    "github": "",
+    "portfolio": ""
+  }
+}
+
+CRITICAL AI ACCURACY RULES:
+
+- Never invent a degree, company, job title, skill, certification, achievement, project, date, or measurable result.
+- Extract only facts supported by the uploaded resume.
+- If a field is missing, return an empty value or mark it as missing.
+- Do not turn assumptions into facts.
+- Keep the original meaning of the resume.
+- Clearly distinguish extracted facts from AI-generated suggestions.
+- If information is unclear, ask the user to review it.
+- Do not publish personal contact information unless the user approves it.
+
+Create a Resume Review & Edit screen.
+
+The user must be able to:
+- Edit name and title.
+- Edit summary.
+- Add/remove skills.
+- Edit experience.
+- Edit education.
+- Edit projects.
+- Add social links.
+- Correct extraction errors.
+- Approve the profile.
+
+Only after approval should the portfolio generation workflow proceed.
+
+---
+
+# 8. GEMINI AI CONTENT GENERATION
+
+Implement a reusable server-side Gemini service.
+
+Create separate AI functions for:
+- Resume extraction
+- Professional summary generation
+- Portfolio content generation
+- Project description improvement
+- Skills explanation
+- Experience rewriting
+- Job description matching
+- Portfolio SEO metadata
+- Recruiter-friendly summary
+
+Use structured JSON responses wherever possible.
+
+Every AI-generated statement must be based on the user's approved profile.
+
+Provide writing styles:
+- Professional
+- Friendly
+- Confident
+- Concise
+- Creative
+
+Add a tone selector in the editor.
+
+AI content generation must:
+- Preserve factual accuracy.
+- Avoid exaggerated claims.
+- Avoid fake metrics.
+- Avoid fake work experience.
+- Avoid fabricated projects.
+- Allow the user to regenerate and compare versions.
+- Allow the user to accept, edit, or reject suggestions.
+
+Show a clear indication of which content is AI-generated and which information came from the resume.
+
+---
+
+# 9. AUTOMATIC PORTFOLIO WEBSITE GENERATOR
+
+Generate a real portfolio website using the approved profile data.
+
+The generated portfolio should contain:
+
+1. Hero / Introduction
+2. About Me
+3. Skills
+4. Work Experience
+5. Projects
+6. Education
+7. Certifications
+8. Achievements
+9. Contact
+10. Social Links
+
+Sections should appear only when relevant information exists.
+
+Hero section:
+- User's name.
+- Professional title.
+- Short introduction.
+- Profile image if supplied.
+- CTA buttons: View Projects, Contact Me, Download Resume.
+
+Projects:
+- Project name.
+- Description.
+- Technology stack.
+- User's role.
+- GitHub link.
+- Live demo link.
+- Optional project image.
+
+Skills:
+- Organized skill categories.
+- Attractive visual representation.
+- No fake proficiency percentages.
+
+Experience:
+- Timeline layout.
+- Company, role, dates, and approved descriptions.
+
+Contact:
+- Contact form.
+- LinkedIn.
+- GitHub.
+- Approved email address.
+
+The generated website must be responsive and accessible.
+
+---
+
+# 10. PORTFOLIO TEMPLATE SYSTEM
+
+Build at least three fully functional templates.
+
+Template 1: Modern Professional
+- Minimal design.
+- Clean typography.
+- Elegant hero.
+- Professional experience timeline.
+- Ideal for software engineers and corporate professionals.
+
+Template 2: Creative Portfolio
+- Visual layouts.
+- Large typography.
+- Image-focused project cards.
+- Ideal for designers and creatives.
+
+Template 3: Developer Portfolio
+- Dark and light theme options.
+- Technical skills.
+- Project cards.
+- GitHub and coding links.
+- Ideal for software developers and AI engineers.
+
+Allow users to:
+- Preview templates.
+- Switch templates.
+- Change primary colors.
+- Change typography.
+- Enable/disable sections.
+- Reorder sections.
+- Upload profile images.
+- Customize backgrounds.
+- Preview on mobile and desktop.
+
+Changing a template must preserve the user's saved profile and portfolio content.
+
+---
+
+# 11. AI AVATAR PRESENTER
+
+This is a major differentiating feature of PortfolioAI.
+
+Build an AI Avatar Presenter module.
+
+The avatar's purpose is to present the user's professional identity.
+
+It should be able to:
+- Introduce the user.
+- Explain the user's professional background.
+- Present key skills.
+- Explain selected projects.
+- Summarize work experience.
+- Guide recruiters through the portfolio.
+
+Create an avatar configuration screen:
+
+- Select avatar style.
+- Select voice.
+- Select speaking language.
+- Edit introduction script.
+- Preview presentation.
+- Enable or disable avatar on the public portfolio.
+
+Avatar modes:
+1. Text-based presenter.
+2. Browser speech presenter using supported speech synthesis.
+3. External AI video avatar integration.
+
+IMPORTANT IMPLEMENTATION RULES:
+
+Create a modular avatar provider architecture.
+
+Define a common interface for providers such as:
+- HeyGen
+- D-ID
+- Other compatible avatar/video providers
+
+Do not pretend that a real video avatar has been generated if no provider API is connected.
+
+If no external avatar credentials are available:
+- Show a functional text presenter.
+- Use browser speech synthesis where supported.
+- Show a clear explanation that video avatar generation requires an external provider.
+- Provide an integration settings page for adding credentials securely.
+- Keep the architecture ready for real provider integration.
+
+For a real provider integration:
+- Use server-side API calls only.
+- Store provider API keys in secure secrets.
+- Handle generation status.
+- Handle failures.
+- Store generated video URLs securely.
+- Do not expose provider credentials to the browser.
+
+The avatar must present approved profile information only.
+
+---
+
+# 12. AI CONTENT EDITOR
+
+Create an AI-powered editing workspace.
+
+The user should be able to select a portfolio section and request:
+
+- Improve this section.
+- Make it more professional.
+- Make it shorter.
+- Make it more engaging.
+- Rewrite for recruiters.
+- Simplify the language.
+- Correct grammar.
+- Generate a better project description.
+
+Show the original and suggested versions side by side.
+
+Allow:
+- Accept.
+- Reject.
+- Edit manually.
+- Regenerate.
+
+Never replace existing content without the user's approval.
+
+---
+
+# 13. MULTIPLE ROLE-BASED PORTFOLIOS
+
+Allow users to create more than one portfolio from the same approved resume.
+
+Examples:
+- Full Stack Developer Portfolio
+- AI Engineer Portfolio
+- Product Manager Portfolio
+- Frontend Developer Portfolio
+
+Each portfolio should have:
+- Its own title.
+- Its own selected template.
+- Its own introduction.
+- Its own highlighted skills.
+- Its own highlighted projects.
+- Its own public URL.
+- Its own publication status.
+
+Do not create fake experience or qualifications to fit a role.
+
+AI may prioritize relevant existing information but must not invent missing qualifications.
+
+---
+
+# 14. JOB DESCRIPTION MATCHING
+
+Build a Job Description Tailoring feature.
+
+Allow the user to:
+1. Paste a job description.
+2. Select an existing portfolio.
+3. Ask Gemini to analyze the match.
+
+Display:
+- Relevant skills found in the profile.
+- Skills mentioned in the job description but not found in the profile.
+- Relevant projects.
+- Relevant experience.
+- Suggested portfolio improvements.
+- Keyword alignment.
+
+Provide a transparent match analysis.
+
+Do not invent missing skills or experience.
+
+Allow the user to create a tailored portfolio draft based on existing verified information.
+
+Clearly label suggested changes until the user accepts them.
+
+---
+
+# 15. RECRUITER MODE
+
+Add a recruiter-friendly view.
+
+The recruiter should be able to:
+- View a candidate's introduction.
+- Browse projects.
+- Review skills.
+- Review work experience.
+- Download the resume if the user allows it.
+- Contact the candidate through an approved contact form.
+- View the AI presenter.
+
+Create a clean and distraction-free recruiter layout.
+
+The recruiter must not be able to access private dashboard information or unpublished portfolios.
+
+---
+
+# 16. PUBLISHING AND PUBLIC PORTFOLIO URLS
+
+Build a real publishing system.
+
+Users should be able to:
+- Preview their portfolio.
+- Publish it.
+- Unpublish it.
+- Copy its public link.
+- Share it on LinkedIn.
+- Share it through other supported sharing options.
+
+Use a URL structure such as:
+
+/p/username
+or
+/portfolio/unique-slug
+
+Ensure:
+- Unique portfolio slugs.
+- Public pages load without login.
+- Private drafts are never publicly accessible.
+- Unpublished portfolios are not publicly accessible.
+- User can change publication settings.
+- Public portfolio pages are responsive.
+
+Create SEO metadata:
+- Page title.
+- Description.
+- Open Graph metadata.
+- Social sharing preview.
+- Appropriate page headings.
+
+Do not claim that a custom domain is connected unless the user has configured one.
+
+---
+
+# 17. PORTFOLIO ANALYTICS
+
+Build an analytics dashboard for published portfolios.
+
+Track, where technically and legally appropriate:
+- Total views.
+- Unique visitors using privacy-conscious identifiers.
+- Portfolio visits over time.
+- Most viewed sections.
+- Project link clicks.
+- Contact form submissions.
+- Referral source where available.
+
+Display:
+- Summary cards.
+- Views over time chart.
+- Top portfolio sections.
+- Recent visitor activity in an aggregated form.
+
+Respect user privacy and applicable consent requirements.
+
+Do not collect unnecessary sensitive visitor information.
+
+Make analytics data persistent.
+
+---
+
+# 18. CONTACT MESSAGES
+
+Build a working contact form for public portfolios.
+
+Visitors can submit:
+- Name.
+- Email.
+- Message.
+- Optional subject.
+
+Store submissions securely.
+
+Show messages in the owner's dashboard.
+
+Include:
+- Read/unread status.
+- Delete message.
+- Basic spam protection.
+- Input validation.
+- Rate limiting where supported.
+
+Never expose private messages to other users.
+
+---
+
+# 19. PRICING AND SUBSCRIPTION ARCHITECTURE
+
+Create a pricing page and plan system.
+
+Free:
+- Limited portfolio creation.
+- Basic templates.
+- Basic resume parsing.
+- Basic publishing.
+
+Pro:
+- More portfolios.
+- Premium templates.
+- Advanced AI editing.
+- Job description matching.
+- Enhanced analytics.
+
+Career Pro:
+- Advanced portfolio customization.
+- AI avatar features where provider integration is enabled.
+- Advanced recruiter presentation.
+- Additional career tools.
+
+Build plan and usage architecture in the database.
+
+Do not implement fake payment processing.
+
+Keep Stripe or another payment provider modular and inactive until real credentials and configuration are supplied.
+
+Display clear plan limitations.
+
+---
+
+# 20. SETTINGS AND PRIVACY
+
+Create settings pages:
+
+Profile:
+- Name.
+- Email.
+- Profile photo.
+- Professional role.
+- Location.
+
+Account:
+- Password management.
+- Connected sign-in methods.
+- Logout.
+
+Privacy:
+- Public/private portfolio settings.
+- Resume visibility.
+- Contact information visibility.
+- Data export request.
+- Account deletion request.
+
+Integrations:
+- Avatar provider configuration status.
+- Other optional integrations.
+
+Never show secret API keys in the UI after saving them.
+
+Allow users to delete their uploaded resume and associated data according to the application's retention policy.
+
+---
+
+# 21. FIRESTORE DATA MODEL
+
+Create a clean and scalable Firestore schema.
+
+Suggested collections:
+
+users
+- uid
+- fullName
+- email
+- photoURL
+- professionalRole
+- onboardingCompleted
+- createdAt
+- updatedAt
+
+resumes
+- resumeId
+- userId
+- fileName
+- storagePath
+- extractedProfile
+- parsingStatus
+- createdAt
+- updatedAt
+
+portfolios
+- portfolioId
+- userId
+- title
+- slug
+- templateId
+- profileData
+- content
+- theme
+- visibility
+- publicationStatus
+- createdAt
+- updatedAt
+- publishedAt
+
+avatarSettings
+- userId
+- provider
+- avatarStyle
+- voice
+- language
+- script
+- generationStatus
+- videoUrl
+
+jobMatches
+- matchId
+- userId
+- portfolioId
+- jobDescription
+- matchAnalysis
+- suggestions
+- createdAt
+
+analytics
+- eventId
+- portfolioId
+- eventType
+- timestamp
+- privacySafeMetadata
+
+messages
+- messageId
+- portfolioId
+- ownerId
+- senderName
+- senderEmail
+- message
+- status
+- createdAt
+
+subscriptions
+- subscriptionId
+- userId
+- plan
+- status
+- usageLimits
+- createdAt
+
+You may improve this schema where necessary.
+
+Create proper ownership checks and Firestore security rules.
+
+A user must only be able to read or modify their own private data.
+
+Public visitors may only access published portfolio information that the owner has explicitly made public.
+
+Do not expose resumes, private emails, private messages, API credentials, or unpublished portfolio data.
+
+---
+
+# 22. SECURITY AND RELIABILITY
+
+Implement:
+- Server-side Gemini API calls.
+- Secure secrets management.
+- Authentication checks.
+- Authorization checks.
+- Firestore security rules.
+- Storage access rules.
+- Input validation.
+- File upload validation.
+- Error handling.
+- Rate limiting where supported.
+- Protection against unauthorized access.
+- Safe rendering of user-provided content.
+- No API keys in source code.
+- No secrets in browser bundles.
+- No private data in public API responses.
+
+Never trust the frontend alone for access control.
+
+Do not expose raw server errors or secrets to end users.
+
+---
+
+# 23. REQUIRED USER EXPERIENCE STATES
+
+Every major feature must have:
+
+- Loading state.
+- Empty state.
+- Success state.
+- Error state.
+- Retry option where appropriate.
+- Helpful user instructions.
+
+Examples:
+- Resume upload in progress.
+- Gemini analyzing resume.
+- Portfolio being generated.
+- Avatar generation pending.
+- Portfolio published successfully.
+- No analytics available yet.
+- No messages received yet.
+
+Use clear toast notifications and confirmation dialogs.
+
+Do not leave buttons visually active if their functionality is not implemented.
+
+---
+
+# 24. TESTING AND QUALITY ASSURANCE
+
+After building the application, test the major user journeys.
+
+Journey 1:
+Sign up → Login → Onboarding → Dashboard.
+
+Journey 2:
+Upload PDF resume → Extract text → Gemini parsing → Review profile → Save profile.
+
+Journey 3:
+Generate portfolio → Select template → Preview → Edit → Save.
+
+Journey 4:
+Configure presenter → Generate script → Browser speech preview.
+
+Journey 5:
+Publish portfolio → Open public URL → Verify public content.
+
+Journey 6:
+Paste job description → Analyze match → Review suggestions.
+
+Journey 7:
+Submit public contact form → Receive message in dashboard.
+
+Journey 8:
+Open analytics → Verify tracking events.
+
+Check:
+- TypeScript errors.
+- Build errors.
+- Missing dependencies.
+- Broken imports.
+- Routing issues.
+- Authentication problems.
+- Database permission problems.
+- Mobile responsiveness.
+- Console errors.
+- API failures.
+
+Fix errors rather than simply reporting them.
+
+Do not use fake success messages.
+
+If a third-party integration requires credentials, clearly mark it as awaiting configuration.
+
+---
+
+# 25. DEVELOPMENT PRIORITY
+
+Implement the project in this order:
+
+PHASE 1 — CORE APPLICATION
+- Design system.
+- Landing page.
+- Authentication.
+- Onboarding.
+- Dashboard.
+- Firebase setup.
+- Firestore data model.
+
+PHASE 2 — RESUME INTELLIGENCE
+- Resume upload.
+- PDF/DOCX text extraction.
+- Gemini structured parsing.
+- Review and edit profile.
+- Persistent resume data.
+
+PHASE 3 — PORTFOLIO GENERATOR
+- AI content generation.
+- Three portfolio templates.
+- Live preview.
+- Customization.
+- Save and regenerate.
+
+PHASE 4 — AI PRESENTER
+- Avatar settings.
+- Script generation.
+- Browser speech.
+- External avatar provider architecture.
+
+PHASE 5 — CAREER FEATURES
+- Multiple portfolios.
+- Job description matching.
+- Recruiter mode.
+
+PHASE 6 — SAAS FEATURES
+- Publishing.
+- Public URLs.
+- Analytics.
+- Contact messages.
+- Pricing architecture.
+- Settings and privacy.
+
+PHASE 7 — QUALITY AND DEPLOYMENT
+- Full testing.
+- Security review.
+- Fix build errors.
+- Mobile optimization.
+- Deployment preparation.
+
+---
+
+# 26. IMPORTANT EXECUTION INSTRUCTIONS
+
+Do not stop after creating the landing page.
+
+Do not create only static mockups.
+
+Do not use fictional data as a replacement for real user data.
+
+Do not make buttons that do nothing.
+
+Do not create fake AI responses.
+
+Do not claim a resume has been parsed unless the parsing process actually succeeded.
+
+Do not claim a portfolio has been published unless the public URL actually works.
+
+Do not claim a video avatar has been created unless an avatar provider actually generated it.
+
+Use Gemini for real AI tasks through secure server-side calls.
+
+Use Firebase for real authentication and persistent data storage.
+
+If a service requires user approval, credentials, or external configuration, implement the surrounding integration and clearly tell me exactly what is still required.
+
+Maintain a consistent architecture and preserve working features while adding new ones.
+
+Before finishing, provide a concise implementation report containing:
+
+1. Features completed.
+2. Features tested successfully.
+3. Firebase services connected.
+4. Gemini integration status.
+5. External credentials still required.
+6. Any known limitations.
+7. Exact steps required to publish the application.
+
+**Start building PortfolioAI now. First establish the application architecture and working core, then continue through the development phases without stopping at a static prototype.**

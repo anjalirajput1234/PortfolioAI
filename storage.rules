@@ -1,0 +1,51 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isOwnerVerified(userId) {
+      return request.auth != null
+        && request.auth.uid == userId
+        && request.auth.token.email_verified == true;
+    }
+
+    // Private resumes: owner read/write, max 10 MB, PDF or DOCX only
+    match /resumes/{userId}/{resumeId}/{fileName} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow create, update: if isOwnerVerified(userId)
+        && request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && (
+          request.resource.contentType == 'application/pdf' ||
+          request.resource.contentType == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        );
+      allow delete: if isOwnerVerified(userId);
+    }
+
+    // Profile & project images: owner write (<= 2 MB image/*), public read for published portfolios
+    match /profileImages/{userId}/{fileName} {
+      allow read: if true;
+      allow create, update: if isOwnerVerified(userId)
+        && request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isOwnerVerified(userId);
+    }
+
+    match /projectImages/{userId}/{portfolioId}/{fileName} {
+      allow read: if true;
+      allow create, update: if isOwnerVerified(userId)
+        && request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if isOwnerVerified(userId);
+    }
+  }
+}

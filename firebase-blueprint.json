@@ -1,0 +1,448 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated PortfolioAI user profile and privacy defaults",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 2000 },
+        "professionalRole": { "type": "string", "maxLength": 120 },
+        "primaryGoal": { "type": "string", "maxLength": 120 },
+        "location": { "type": "string", "maxLength": 120 },
+        "onboardingCompleted": { "type": "boolean" },
+        "privacyDefaults": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "email",
+        "photoURL",
+        "professionalRole",
+        "primaryGoal",
+        "location",
+        "onboardingCompleted",
+        "privacyDefaults",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SubscriptionRecord": {
+      "title": "SubscriptionRecord",
+      "description": "Plan tier and usage quota record for a user",
+      "type": "object",
+      "properties": {
+        "subscriptionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "plan": { "type": "string", "enum": ["free", "pro", "career_pro"] },
+        "status": { "type": "string", "enum": ["active", "inactive_billing_pending"] },
+        "billingProviderConfigured": { "type": "boolean" },
+        "usageLimits": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "subscriptionId",
+        "userId",
+        "plan",
+        "status",
+        "billingProviderConfigured",
+        "usageLimits",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ResumeRecord": {
+      "title": "ResumeRecord",
+      "description": "Uploaded resume metadata, storage reference, extracted and approved profile",
+      "type": "object",
+      "properties": {
+        "resumeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "mimeType": { "type": "string", "maxLength": 140 },
+        "fileSize": { "type": "number" },
+        "storagePath": { "type": "string", "maxLength": 500 },
+        "downloadUrl": { "type": "string", "maxLength": 2000 },
+        "parsingStatus": { "type": "string", "enum": ["uploading", "extracting", "parsed", "failed"] },
+        "parsingError": { "type": "string", "maxLength": 1000 },
+        "rawTextLength": { "type": "number" },
+        "extractedProfile": { "type": "object" },
+        "approvedProfile": { "type": "object" },
+        "approved": { "type": "boolean" },
+        "originalResumeId": { "type": "string", "maxLength": 128 },
+        "isImprovedVersion": { "type": "boolean" },
+        "versionLabel": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "resumeId",
+        "userId",
+        "fileName",
+        "mimeType",
+        "fileSize",
+        "storagePath",
+        "parsingStatus",
+        "rawTextLength",
+        "extractedProfile",
+        "approved",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ResumeImprovementReport": {
+      "title": "ResumeImprovementReport",
+      "description": "AI resume score, ATS compatibility estimate, formatting review, and bullet suggestions",
+      "type": "object",
+      "properties": {
+        "improvementId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "resumeId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetRole": { "type": "string", "maxLength": 160 },
+        "overallScore": { "type": "number" },
+        "atsScore": { "type": "number" },
+        "scoreDisclaimer": { "type": "string", "maxLength": 400 },
+        "formattingAnalysis": { "type": "object" },
+        "missingSections": { "type": "array" },
+        "missingSkills": { "type": "array" },
+        "weakBullets": { "type": "array" },
+        "grammarIssues": { "type": "array" },
+        "sectionFeedback": { "type": "array" },
+        "actionableRecommendations": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "improvementId",
+        "resumeId",
+        "userId",
+        "targetRole",
+        "overallScore",
+        "atsScore",
+        "scoreDisclaimer",
+        "formattingAnalysis",
+        "missingSections",
+        "missingSkills",
+        "weakBullets",
+        "grammarIssues",
+        "sectionFeedback",
+        "actionableRecommendations",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UsageCounters": {
+      "title": "UsageCounters",
+      "description": "Monthly AI feature usage counters per user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthKey": { "type": "string", "maxLength": 7, "pattern": "^[0-9]{4}-[0-9]{2}$" },
+        "aiEditsUsed": { "type": "number" },
+        "resumeAnalysesUsed": { "type": "number" },
+        "jobMatchesUsed": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "monthKey", "aiEditsUsed", "resumeAnalysesUsed", "jobMatchesUsed", "updatedAt"]
+    },
+    "PortfolioRecord": {
+      "title": "PortfolioRecord",
+      "description": "Owner-private portfolio draft or live record",
+      "type": "object",
+      "properties": {
+        "portfolioId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "resumeId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "targetRole": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "slug": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "templateId": {
+          "type": "string",
+          "enum": [
+            "modern-professional",
+            "creative-portfolio",
+            "developer-portfolio",
+            "minimal-professional",
+            "aiml-engineer",
+            "product-manager",
+            "student-fresher"
+          ]
+        },
+        "tone": { "type": "string", "enum": ["professional", "friendly", "confident", "concise", "creative"] },
+        "profileData": { "type": "object" },
+        "content": { "type": "object" },
+        "theme": { "type": "object" },
+        "visibility": { "type": "object" },
+        "seo": { "type": "object" },
+        "publicationStatus": { "type": "string", "enum": ["draft", "published"] },
+        "customDomainConfigured": { "type": "boolean" },
+        "customDomain": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "portfolioId",
+        "userId",
+        "resumeId",
+        "title",
+        "targetRole",
+        "slug",
+        "templateId",
+        "tone",
+        "profileData",
+        "content",
+        "theme",
+        "visibility",
+        "seo",
+        "publicationStatus",
+        "customDomainConfigured",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicPortfolio": {
+      "title": "PublicPortfolio",
+      "description": "Sanitized public portfolio projection keyed by unique slug",
+      "type": "object",
+      "properties": {
+        "portfolioId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "targetRole": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "templateId": {
+          "type": "string",
+          "enum": [
+            "modern-professional",
+            "creative-portfolio",
+            "developer-portfolio",
+            "minimal-professional",
+            "aiml-engineer",
+            "product-manager",
+            "student-fresher"
+          ]
+        },
+        "profileData": { "type": "object" },
+        "content": { "type": "object" },
+        "theme": { "type": "object" },
+        "visibility": { "type": "object" },
+        "seo": { "type": "object" },
+        "publicationStatus": { "type": "string", "enum": ["published"] },
+        "resumeDownloadUrl": { "type": "string", "maxLength": 2000 },
+        "resumeFileName": { "type": "string", "maxLength": 240 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "portfolioId",
+        "userId",
+        "slug",
+        "title",
+        "targetRole",
+        "templateId",
+        "profileData",
+        "content",
+        "theme",
+        "visibility",
+        "seo",
+        "publicationStatus",
+        "updatedAt"
+      ]
+    },
+    "AvatarPresenterSettings": {
+      "title": "AvatarPresenterSettings",
+      "description": "User AI Avatar Presenter configuration and scripts",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "enum": ["browser_speech", "heygen", "d_id"] },
+        "avatarStyle": { "type": "string", "enum": ["executive", "minimal_card", "studio_portrait"] },
+        "voice": { "type": "string", "maxLength": 160 },
+        "language": { "type": "string", "maxLength": 40 },
+        "script": { "type": "string", "maxLength": 5000 },
+        "sectionScripts": { "type": "object" },
+        "enabledOnPublic": { "type": "boolean" },
+        "generationStatus": { "type": "string", "enum": ["ready_browser", "awaiting_credentials", "generating", "video_ready", "failed"] },
+        "videoUrl": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "provider",
+        "avatarStyle",
+        "voice",
+        "language",
+        "script",
+        "sectionScripts",
+        "enabledOnPublic",
+        "generationStatus",
+        "videoUrl",
+        "updatedAt"
+      ]
+    },
+    "JobMatchAnalysis": {
+      "title": "JobMatchAnalysis",
+      "description": "AI job description analysis matched against an owner portfolio",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "portfolioId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "jobTitle": { "type": "string", "maxLength": 160 },
+        "jobDescription": { "type": "string", "maxLength": 15000 },
+        "analysis": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "matchId",
+        "userId",
+        "portfolioId",
+        "jobTitle",
+        "jobDescription",
+        "analysis",
+        "createdAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Recruiter or visitor inquiry delivered to portfolio owner inbox",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "portfolioId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "portfolioSlug": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "portfolioTitle": { "type": "string", "maxLength": 160 },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "senderEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2500 },
+        "status": { "type": "string", "enum": ["unread", "read"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "messageId",
+        "portfolioId",
+        "portfolioSlug",
+        "portfolioTitle",
+        "ownerId",
+        "senderName",
+        "senderEmail",
+        "subject",
+        "message",
+        "status",
+        "createdAt"
+      ]
+    },
+    "AnalyticsEvent": {
+      "title": "AnalyticsEvent",
+      "description": "Privacy-safe visitor interaction event scoped to portfolio owner",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "portfolioId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "portfolioSlug": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": { "type": "string", "enum": ["page_view", "section_view", "project_click", "resume_download", "avatar_play", "contact_submit", "recruiter_mode_view", "voice_agent_session"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "metadata": { "type": "object" }
+      },
+      "required": [
+        "eventId",
+        "portfolioId",
+        "portfolioSlug",
+        "ownerId",
+        "eventType",
+        "timestamp",
+        "metadata"
+      ]
+    },
+    "ActivityLogItem": {
+      "title": "ActivityLogItem",
+      "description": "Recent workspace activity item",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 200 },
+        "detail": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "title", "detail", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "In-app notification item for portfolio owner",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "maxLength": 200 },
+        "detail": { "type": "string", "maxLength": 400 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "title", "detail", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account documents containing email and profile preferences"
+    },
+    "/subscriptions/{userId}": {
+      "schema": { "$ref": "#/entities/SubscriptionRecord" },
+      "description": "Per-user plan tier and usage limits"
+    },
+    "/resumes/{resumeId}": {
+      "schema": { "$ref": "#/entities/ResumeRecord" },
+      "description": "Private resume metadata and approved profile snapshots"
+    },
+    "/portfolios/{portfolioId}": {
+      "schema": { "$ref": "#/entities/PortfolioRecord" },
+      "description": "Owner-private portfolio documents (drafts and published sources)"
+    },
+    "/publicPortfolios/{slug}": {
+      "schema": { "$ref": "#/entities/PublicPortfolio" },
+      "description": "Published, privacy-filtered public portfolio snapshots keyed by unique slug"
+    },
+    "/avatarSettings/{userId}": {
+      "schema": { "$ref": "#/entities/AvatarPresenterSettings" },
+      "description": "Private AI Avatar Presenter settings and generated scripts"
+    },
+    "/jobMatches/{matchId}": {
+      "schema": { "$ref": "#/entities/JobMatchAnalysis" },
+      "description": "Private job match analyses created by owners"
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact form messages routed to portfolio owners"
+    },
+    "/analytics/{eventId}": {
+      "schema": { "$ref": "#/entities/AnalyticsEvent" },
+      "description": "Privacy-conscious visitor analytics events for published portfolios"
+    },
+    "/activities/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityLogItem" },
+      "description": "Workspace activity log entries scoped to owners"
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "In-app notifications scoped to owners"
+    },
+    "/resumeImprovements/{improvementId}": {
+      "schema": { "$ref": "#/entities/ResumeImprovementReport" },
+      "description": "Private AI resume review and improvement reports scoped to resume owners"
+    },
+    "/usage/{userId}": {
+      "schema": { "$ref": "#/entities/UsageCounters" },
+      "description": "Monthly AI feature usage counters scoped to owners"
+    }
+  }
+}

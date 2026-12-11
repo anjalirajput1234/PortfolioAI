@@ -1,0 +1,695 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -----------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -----------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'mahendrasinghm380@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 3 && slug.size() <= 80 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // -----------------------------------------------------------------------
+    // Validation Blueprints (Anti-Update-Gap: used on BOTH create and update)
+    // -----------------------------------------------------------------------
+    function isValidUserAccount(data) {
+      return data.keys().hasAll([
+          'uid', 'fullName', 'email', 'photoURL', 'professionalRole',
+          'primaryGoal', 'location', 'onboardingCompleted', 'privacyDefaults',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'fullName', 'email', 'photoURL', 'professionalRole',
+          'primaryGoal', 'location', 'onboardingCompleted', 'isDemo',
+          'privacyDefaults', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && isBoundedString(data.fullName, 1, 120)
+        && isBoundedString(data.email, 3, 200)
+        && isBoundedString(data.photoURL, 0, 2000)
+        && isBoundedString(data.professionalRole, 0, 120)
+        && isBoundedString(data.primaryGoal, 0, 120)
+        && isBoundedString(data.location, 0, 120)
+        && data.onboardingCompleted is bool
+        && (!('isDemo' in data) || data.isDemo is bool)
+        && data.privacyDefaults is map
+        && data.privacyDefaults.keys().hasAll([
+          'showEmailByDefault', 'showPhoneByDefault', 'allowResumeDownloadByDefault'
+        ])
+        && data.privacyDefaults.keys().hasOnly([
+          'showEmailByDefault', 'showPhoneByDefault', 'allowResumeDownloadByDefault'
+        ])
+        && data.privacyDefaults.showEmailByDefault is bool
+        && data.privacyDefaults.showPhoneByDefault is bool
+        && data.privacyDefaults.allowResumeDownloadByDefault is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubscription(data) {
+      return data.keys().hasAll([
+          'subscriptionId', 'userId', 'plan', 'status',
+          'billingProviderConfigured', 'usageLimits', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'subscriptionId', 'userId', 'plan', 'status',
+          'billingProviderConfigured', 'usageLimits', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.subscriptionId)
+        && isValidId(data.userId)
+        && data.plan in ['free', 'pro', 'career_pro']
+        && data.status in ['active', 'inactive_billing_pending']
+        && data.billingProviderConfigured is bool
+        && data.usageLimits is map
+        && data.usageLimits.maxPortfolios is int
+        && data.usageLimits.maxResumes is int
+        && data.usageLimits.aiEditsPerMonth is int
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResume(data) {
+      return data.keys().hasAll([
+          'resumeId', 'userId', 'fileName', 'mimeType', 'fileSize',
+          'storagePath', 'parsingStatus', 'rawTextLength',
+          'extractedProfile', 'approved', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'resumeId', 'userId', 'fileName', 'mimeType', 'fileSize',
+          'storagePath', 'downloadUrl', 'parsingStatus', 'parsingError',
+          'rawTextLength', 'extractedProfile', 'approvedProfile',
+          'approved', 'originalResumeId', 'isImprovedVersion', 'versionLabel',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.resumeId)
+        && isValidId(data.userId)
+        && isBoundedString(data.fileName, 1, 240)
+        && isBoundedString(data.mimeType, 1, 140)
+        && data.fileSize is int && data.fileSize >= 0 && data.fileSize <= 10485760
+        && isBoundedString(data.storagePath, 0, 500)
+        && (!('downloadUrl' in data) || isBoundedString(data.downloadUrl, 0, 2000))
+        && data.parsingStatus in ['uploading', 'extracting', 'parsed', 'failed']
+        && (!('parsingError' in data) || isBoundedString(data.parsingError, 0, 1000))
+        && data.rawTextLength is int && data.rawTextLength >= 0
+        && data.extractedProfile is map
+        && (!('approvedProfile' in data) || data.approvedProfile == null || data.approvedProfile is map)
+        && data.approved is bool
+        && (!('originalResumeId' in data) || isBoundedString(data.originalResumeId, 0, 128))
+        && (!('isImprovedVersion' in data) || data.isImprovedVersion is bool)
+        && (!('versionLabel' in data) || isBoundedString(data.versionLabel, 0, 120))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResumeImprovement(data) {
+      return data.keys().hasAll([
+          'improvementId', 'resumeId', 'userId', 'targetRole',
+          'overallScore', 'atsScore', 'scoreDisclaimer',
+          'formattingAnalysis', 'missingSections', 'missingSkills',
+          'weakBullets', 'grammarIssues', 'sectionFeedback',
+          'actionableRecommendations', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'improvementId', 'resumeId', 'userId', 'targetRole',
+          'overallScore', 'atsScore', 'scoreDisclaimer',
+          'formattingAnalysis', 'missingSections', 'missingSkills',
+          'weakBullets', 'grammarIssues', 'sectionFeedback',
+          'actionableRecommendations', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.improvementId)
+        && isValidId(data.resumeId)
+        && isValidId(data.userId)
+        && isBoundedString(data.targetRole, 0, 160)
+        && data.overallScore is int && data.overallScore >= 0 && data.overallScore <= 100
+        && data.atsScore is int && data.atsScore >= 0 && data.atsScore <= 100
+        && isBoundedString(data.scoreDisclaimer, 1, 400)
+        && data.formattingAnalysis is map
+        && data.missingSections is list
+        && data.missingSkills is list
+        && data.weakBullets is list
+        && data.grammarIssues is list
+        && data.sectionFeedback is list
+        && data.actionableRecommendations is list
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUsageCounters(data) {
+      return data.keys().hasAll([
+          'userId', 'monthKey', 'aiEditsUsed',
+          'resumeAnalysesUsed', 'jobMatchesUsed', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'monthKey', 'aiEditsUsed',
+          'resumeAnalysesUsed', 'jobMatchesUsed', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.monthKey is string && data.monthKey.matches('^[0-9]{4}-[0-9]{2}$')
+        && data.aiEditsUsed is int && data.aiEditsUsed >= 0 && data.aiEditsUsed <= 100000
+        && data.resumeAnalysesUsed is int && data.resumeAnalysesUsed >= 0 && data.resumeAnalysesUsed <= 100000
+        && data.jobMatchesUsed is int && data.jobMatchesUsed >= 0 && data.jobMatchesUsed <= 100000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortfolio(data) {
+      return data.keys().hasAll([
+          'portfolioId', 'userId', 'resumeId', 'title', 'targetRole',
+          'slug', 'templateId', 'tone', 'profileData', 'content',
+          'theme', 'visibility', 'seo', 'publicationStatus',
+          'customDomainConfigured', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'portfolioId', 'userId', 'resumeId', 'title', 'targetRole',
+          'slug', 'templateId', 'tone', 'profileData', 'content',
+          'theme', 'visibility', 'seo', 'publicationStatus',
+          'customDomainConfigured', 'customDomain',
+          'createdAt', 'updatedAt', 'publishedAt'
+        ])
+        && isValidId(data.portfolioId)
+        && isValidId(data.userId)
+        && isBoundedString(data.resumeId, 0, 128)
+        && isBoundedString(data.title, 1, 160)
+        && isBoundedString(data.targetRole, 1, 160)
+        && isValidSlug(data.slug)
+        && data.templateId in [
+          'modern-professional', 'creative-portfolio', 'developer-portfolio',
+          'minimal-professional', 'aiml-engineer', 'product-manager', 'student-fresher'
+        ]
+        && data.tone in ['professional', 'friendly', 'confident', 'concise', 'creative']
+        && data.profileData is map
+        && data.content is map
+        && data.theme is map
+        && data.visibility is map
+        && data.seo is map
+        && data.publicationStatus in ['draft', 'published']
+        && data.customDomainConfigured is bool
+        && (!('customDomain' in data) || isBoundedString(data.customDomain, 0, 200))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicPortfolio(data) {
+      return data.keys().hasAll([
+          'portfolioId', 'userId', 'slug', 'title', 'targetRole',
+          'templateId', 'profileData', 'content', 'theme',
+          'visibility', 'seo', 'publicationStatus', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'portfolioId', 'userId', 'slug', 'title', 'targetRole',
+          'templateId', 'profileData', 'content', 'theme',
+          'visibility', 'seo', 'avatarPresenter', 'publicationStatus',
+          'resumeDownloadUrl', 'resumeFileName', 'publishedAt', 'updatedAt'
+        ])
+        && isValidId(data.portfolioId)
+        && isValidId(data.userId)
+        && isValidSlug(data.slug)
+        && isBoundedString(data.title, 1, 160)
+        && isBoundedString(data.targetRole, 1, 160)
+        && data.templateId in [
+          'modern-professional', 'creative-portfolio', 'developer-portfolio',
+          'minimal-professional', 'aiml-engineer', 'product-manager', 'student-fresher'
+        ]
+        && data.profileData is map
+        && data.content is map
+        && data.theme is map
+        && data.visibility is map
+        && data.seo is map
+        && data.publicationStatus == 'published'
+        && (!('resumeDownloadUrl' in data) || isBoundedString(data.resumeDownloadUrl, 0, 2000))
+        && (!('resumeFileName' in data) || isBoundedString(data.resumeFileName, 0, 240))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAvatarSettings(data) {
+      return data.keys().hasAll([
+          'userId', 'provider', 'avatarStyle', 'voice', 'language',
+          'script', 'sectionScripts', 'enabledOnPublic',
+          'generationStatus', 'videoUrl', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'provider', 'avatarStyle', 'voice', 'language',
+          'script', 'sectionScripts', 'enabledOnPublic',
+          'generationStatus', 'videoJobId', 'videoUrl', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.provider in ['browser_speech', 'heygen', 'd_id']
+        && data.avatarStyle in ['executive', 'minimal_card', 'studio_portrait']
+        && isBoundedString(data.voice, 1, 160)
+        && isBoundedString(data.language, 1, 40)
+        && isBoundedString(data.script, 0, 5000)
+        && data.sectionScripts is map
+        && data.enabledOnPublic is bool
+        && data.generationStatus in ['ready_browser', 'awaiting_credentials', 'generating', 'video_ready', 'failed']
+        && (!('videoJobId' in data) || isBoundedString(data.videoJobId, 0, 200))
+        && isBoundedString(data.videoUrl, 0, 2000)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJobMatch(data) {
+      return data.keys().hasAll([
+          'matchId', 'userId', 'portfolioId', 'jobTitle',
+          'jobDescription', 'analysis', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'matchId', 'userId', 'portfolioId', 'jobTitle',
+          'jobDescription', 'analysis', 'createdAt'
+        ])
+        && isValidId(data.matchId)
+        && isValidId(data.userId)
+        && isValidId(data.portfolioId)
+        && isBoundedString(data.jobTitle, 1, 160)
+        && isBoundedString(data.jobDescription, 20, 15000)
+        && data.analysis is map
+        && data.createdAt is timestamp;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll([
+          'messageId', 'portfolioId', 'portfolioSlug', 'portfolioTitle',
+          'ownerId', 'senderName', 'senderEmail', 'subject', 'message',
+          'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'messageId', 'portfolioId', 'portfolioSlug', 'portfolioTitle',
+          'ownerId', 'senderName', 'senderEmail', 'subject', 'message',
+          'status', 'createdAt'
+        ])
+        && isValidId(data.messageId)
+        && isValidId(data.portfolioId)
+        && isValidSlug(data.portfolioSlug)
+        && isBoundedString(data.portfolioTitle, 1, 160)
+        && isValidId(data.ownerId)
+        && isBoundedString(data.senderName, 2, 100)
+        && isBoundedString(data.senderEmail, 5, 200)
+        && isBoundedString(data.subject, 1, 160)
+        && isBoundedString(data.message, 10, 2500)
+        && data.status in ['unread', 'read']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAnalyticsEvent(data) {
+      return data.keys().hasAll([
+          'eventId', 'portfolioId', 'portfolioSlug', 'ownerId',
+          'eventType', 'timestamp', 'metadata'
+        ])
+        && data.keys().hasOnly([
+          'eventId', 'portfolioId', 'portfolioSlug', 'ownerId',
+          'eventType', 'timestamp', 'metadata'
+        ])
+        && isValidId(data.eventId)
+        && isValidId(data.portfolioId)
+        && isValidSlug(data.portfolioSlug)
+        && isValidId(data.ownerId)
+        && data.eventType in [
+          'page_view', 'section_view', 'project_click',
+          'resume_download', 'avatar_play', 'contact_submit',
+          'recruiter_mode_view', 'voice_agent_session'
+        ]
+        && data.timestamp is timestamp
+        && data.metadata is map;
+    }
+
+    function isValidActivity(data) {
+      return data.keys().hasAll(['id', 'userId', 'type', 'title', 'detail', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'type', 'title', 'detail', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && isBoundedString(data.type, 1, 60)
+        && isBoundedString(data.title, 1, 200)
+        && isBoundedString(data.detail, 0, 400)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'userId', 'type', 'title', 'detail', 'read', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'type', 'title', 'detail', 'read', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.userId)
+        && isBoundedString(data.type, 1, 60)
+        && isBoundedString(data.title, 1, 200)
+        && isBoundedString(data.detail, 0, 400)
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    // -----------------------------------------------------------------------
+    // Collection Rules
+    // -----------------------------------------------------------------------
+
+    // 1. Users (strictly private PII — owner or verified admin only)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().uid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserAccount(incoming())
+        && (isOwner(userId) || isAdmin())
+        && (incoming().uid == userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserAccount(incoming())
+        && (isOwner(userId) || isAdmin())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName', 'photoURL', 'professionalRole', 'primaryGoal',
+            'location', 'onboardingCompleted', 'privacyDefaults', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && (isOwner(userId) || isAdmin());
+    }
+
+    // 2. Subscriptions (owner read, free tier create only, upgrades admin-gated)
+    match /subscriptions/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidSubscription(incoming())
+        && (isOwner(userId) || isAdmin())
+        && incoming().userId == userId
+        && (isAdmin() || (incoming().plan == 'free' && incoming().billingProviderConfigured == false))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidSubscription(incoming())
+        && isAdmin()
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isVerifiedUser() && (isOwner(userId) || isAdmin());
+    }
+
+    // 3. Resumes (strictly owner-private)
+    match /resumes/{resumeId} {
+      allow get: if isValidId(resumeId) && (isOwner(existing().userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(resumeId)
+        && isValidResume(incoming())
+        && (isOwner(incoming().userId) || isAdmin())
+        && incoming().resumeId == resumeId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(resumeId)
+        && isValidResume(incoming())
+        && (isOwner(existing().userId) || isAdmin())
+        && incoming().resumeId == existing().resumeId
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'fileName', 'mimeType', 'fileSize', 'storagePath', 'downloadUrl',
+            'parsingStatus', 'parsingError', 'rawTextLength',
+            'extractedProfile', 'approvedProfile', 'approved', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && (isOwner(existing().userId) || isAdmin());
+    }
+
+    // 4. Portfolios (owner-private drafts & source-of-truth)
+    match /portfolios/{portfolioId} {
+      allow get: if isValidId(portfolioId) && (isOwner(existing().userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(portfolioId)
+        && isValidPortfolio(incoming())
+        && (isOwner(incoming().userId) || isAdmin())
+        && incoming().portfolioId == portfolioId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(portfolioId)
+        && isValidPortfolio(incoming())
+        && (isOwner(existing().userId) || isAdmin())
+        && incoming().portfolioId == existing().portfolioId
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'targetRole', 'slug', 'templateId', 'tone',
+            'profileData', 'content', 'theme', 'visibility', 'seo',
+            'publicationStatus', 'customDomainConfigured', 'customDomain',
+            'publishedAt', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && (isOwner(existing().userId) || isAdmin());
+    }
+
+    // 5. Public Portfolios (sanitized snapshot, public get when published, no public list scraping)
+    match /publicPortfolios/{slug} {
+      allow get: if isValidSlug(slug) && (
+        resource == null ||
+        existing().publicationStatus == 'published' ||
+        isOwner(existing().userId) ||
+        isAdmin()
+      );
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidSlug(slug)
+        && isValidPublicPortfolio(incoming())
+        && (isOwner(incoming().userId) || isAdmin())
+        && incoming().slug == slug
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/portfolios/$(incoming().portfolioId))
+        && getAfter(/databases/$(database)/documents/portfolios/$(incoming().portfolioId)).data.userId == incoming().userId;
+      allow update: if isVerifiedUser()
+        && isValidSlug(slug)
+        && isValidPublicPortfolio(incoming())
+        && (isOwner(existing().userId) || isAdmin())
+        && incoming().slug == existing().slug
+        && incoming().userId == existing().userId
+        && incoming().portfolioId == existing().portfolioId
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'targetRole', 'templateId', 'profileData', 'content',
+            'theme', 'visibility', 'seo', 'avatarPresenter', 'publicationStatus',
+            'resumeDownloadUrl', 'resumeFileName', 'publishedAt', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && (isOwner(existing().userId) || isAdmin());
+    }
+
+    // 6. Avatar Settings
+    match /avatarSettings/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidAvatarSettings(incoming())
+        && (isOwner(userId) || isAdmin())
+        && incoming().userId == userId
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidAvatarSettings(incoming())
+        && (isOwner(userId) || isAdmin())
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'provider', 'avatarStyle', 'voice', 'language', 'script',
+            'sectionScripts', 'enabledOnPublic', 'generationStatus',
+            'videoJobId', 'videoUrl', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && (isOwner(userId) || isAdmin());
+    }
+
+    // 7. Job Matches
+    match /jobMatches/{matchId} {
+      allow get: if isValidId(matchId) && (isOwner(existing().userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(matchId)
+        && isValidJobMatch(incoming())
+        && (isOwner(incoming().userId) || isAdmin())
+        && incoming().matchId == matchId
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/portfolios/$(incoming().portfolioId))
+        && get(/databases/$(database)/documents/portfolios/$(incoming().portfolioId)).data.userId == incoming().userId;
+      allow delete: if isVerifiedUser() && (isOwner(existing().userId) || isAdmin());
+    }
+
+    // 8. Contact Messages (public create ONLY for published portfolios, owner-only inbox)
+    match /messages/{messageId} {
+      allow get: if isValidId(messageId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(messageId)
+        && isValidMessage(incoming())
+        && incoming().messageId == messageId
+        && incoming().status == 'unread'
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/publicPortfolios/$(incoming().portfolioSlug))
+        && get(/databases/$(database)/documents/publicPortfolios/$(incoming().portfolioSlug)).data.publicationStatus == 'published'
+        && get(/databases/$(database)/documents/publicPortfolios/$(incoming().portfolioSlug)).data.userId == incoming().ownerId;
+      allow update: if isVerifiedUser()
+        && isValidId(messageId)
+        && isValidMessage(incoming())
+        && (isOwner(existing().ownerId) || isAdmin())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && (isAdmin() || incoming().diff(existing()).affectedKeys().hasOnly(['status']));
+      allow delete: if isVerifiedUser() && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // 9. Analytics Events (public create ONLY for published portfolios, owner-only read)
+    match /analytics/{eventId} {
+      allow get: if isValidId(eventId) && (isOwner(existing().ownerId) || isAdmin());
+      allow list: if isSignedIn() && (existing().ownerId == request.auth.uid || isAdmin());
+      allow create: if isValidId(eventId)
+        && isValidAnalyticsEvent(incoming())
+        && incoming().eventId == eventId
+        && incoming().timestamp == request.time
+        && exists(/databases/$(database)/documents/publicPortfolios/$(incoming().portfolioSlug))
+        && get(/databases/$(database)/documents/publicPortfolios/$(incoming().portfolioSlug)).data.userId == incoming().ownerId;
+      allow delete: if isVerifiedUser() && (isOwner(existing().ownerId) || isAdmin());
+    }
+
+    // 10. Activity Logs (owner-only)
+    match /activities/{activityId} {
+      allow get: if isValidId(activityId) && (isOwner(existing().userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(activityId)
+        && isValidActivity(incoming())
+        && (isOwner(incoming().userId) || isAdmin())
+        && incoming().id == activityId
+        && incoming().createdAt == request.time;
+      allow delete: if isVerifiedUser() && (isOwner(existing().userId) || isAdmin());
+    }
+
+    // 11. In-App Notifications (owner-only; read updates allowed)
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (isOwner(existing().userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(notificationId)
+        && isValidNotification(incoming())
+        && incoming().id == notificationId
+        && incoming().createdAt == request.time
+        && (
+          (isVerifiedUser() && isOwner(incoming().userId)) ||
+          isAdmin()
+        );
+      allow update: if isVerifiedUser()
+        && isValidId(notificationId)
+        && isValidNotification(incoming())
+        && (isOwner(existing().userId) || isAdmin())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && (isAdmin() || incoming().diff(existing()).affectedKeys().hasOnly(['read']));
+      allow delete: if isVerifiedUser() && (isOwner(existing().userId) || isAdmin());
+    }
+
+    // 12. AI Resume Improvement Reports (owner-only)
+    match /resumeImprovements/{improvementId} {
+      allow get: if isValidId(improvementId) && (isOwner(existing().userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(improvementId)
+        && isValidResumeImprovement(incoming())
+        && (isOwner(incoming().userId) || isAdmin())
+        && incoming().improvementId == improvementId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/resumes/$(incoming().resumeId))
+        && get(/databases/$(database)/documents/resumes/$(incoming().resumeId)).data.userId == incoming().userId;
+      allow update: if isVerifiedUser()
+        && isValidId(improvementId)
+        && isValidResumeImprovement(incoming())
+        && (isOwner(existing().userId) || isAdmin())
+        && incoming().improvementId == existing().improvementId
+        && incoming().resumeId == existing().resumeId
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'weakBullets', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && (isOwner(existing().userId) || isAdmin());
+    }
+
+    // 13. Monthly Usage Counters (owner-only read/write with monotonic integer guards)
+    match /usage/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUsageCounters(incoming())
+        && (isOwner(userId) || isAdmin())
+        && incoming().userId == userId
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUsageCounters(incoming())
+        && (isOwner(userId) || isAdmin())
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().monthKey != existing().monthKey ||
+          (
+            incoming().aiEditsUsed >= existing().aiEditsUsed &&
+            incoming().resumeAnalysesUsed >= existing().resumeAnalysesUsed &&
+            incoming().jobMatchesUsed >= existing().jobMatchesUsed
+          )
+        );
+      allow delete: if isVerifiedUser() && (isOwner(userId) || isAdmin());
+    }
+  }
+}
